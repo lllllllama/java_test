@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Java应用
+  java-app:
+    build: .
+    container_name: university-management-system
+    depends_on:
+      - mysql
+    environment:
+      - DATABASE_URL=jdbc:mysql://mysql:3306/university_management?useUnicode=true&characterEncoding=UTF-8
+      - DATABASE_USERNAME=javauser
+      - DATABASE_PASSWORD=password
+    networks:
+      - app-network
+
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: university_management
+      MYSQL_USER: javauser
+      MYSQL_PASSWORD: password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/1-database.sql
+      - ./database_update.sql:/docker-entrypoint-initdb.d/2-database_update.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
